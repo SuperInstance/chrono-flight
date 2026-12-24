@@ -5,6 +5,26 @@ chrono-tensor event stream and plays it back — rewind, mute a track, solo a
 track, branch the view — so an incident can be re-examined instead of
 guessed at.**
 
+**What runs today:** one importer, which reads a *finished* quilt-engine run
+directory and prints it as a timeline with an agreement audit. **Design only:**
+the live recorder and the playback deck, so nothing here rewinds, mutes, solos
+or branches yet.
+
+## Run it
+
+Python 3, standard library only:
+
+```bash
+git clone https://github.com/SuperInstance/chrono-flight.git
+cd chrono-flight
+python3 -m unittest discover -s tests
+python3 examples/quilt_timeline.py --dir tests/fixtures/quilt-engine-9752895-demo
+python3 examples/quilt_timeline.py --dir tests/fixtures/quilt-engine-9752895-kill
+```
+
+The second timeline is a run whose sender was killed: look for the gap and the
+excursion still marked open. Add `--record out.jsonl` to write a recording file.
+
 ## Who it's for
 
 Operators of multi-agent fleets — the person who gets asked "why did the
@@ -19,9 +39,10 @@ The **chrono-tensor event format** — `[time/tick, channel/agent,
 intent, velocity/pressure]` — owned by the `chrono-tensor` repo
 (https://github.com/SuperInstance/chrono-tensor). chrono-flight does not
 define the format and does not interpret the events' semantics; it records
-them faithfully and lets a human navigate them. Fleets built on
-`quilt-engine` or `continuum-runtime` emit this format on their seams,
-which is what makes them recordable.
+them faithfully and lets a human navigate them. The one source it reads today
+is `quilt-engine`'s run directory, which has its own JSON records; the importer
+maps them to this form and keeps the fields that do not fit. There is no
+importer for `continuum-runtime`, whose stream has its own record shape.
 
 ## Status
 
@@ -47,7 +68,7 @@ see ARCHITECTURE.md, "The replay limit."
 |---|---|
 | **Event format** this tool records | `chrono-tensor` |
 | **Spec** for what the recorded events mean at a seam | `beam-quilt` |
-| **Emitters** whose runs get recorded | `quilt-engine`, `continuum-runtime` |
+| **Emitters** whose runs get recorded (`quilt-engine` today) | `quilt-engine`, `continuum-runtime` |
 | **This repo** — one tool, one job: record and play back | `chrono-flight` |
 
 This repo exists separately, rather than as a feature inside a runtime,

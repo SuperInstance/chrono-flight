@@ -99,6 +99,16 @@ class TestTimelineContent(unittest.TestCase):
 
 
 class TestCLIEndToEnd(unittest.TestCase):
+    def test_cli_on_a_missing_run_says_so_without_a_traceback(self):
+        proc = subprocess.run(
+            [sys.executable, str(ROOT / "examples" / "quilt_timeline.py"),
+             "--dir", str(ROOT / "no-such-run")],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn("no seam log to import", proc.stderr)
+        self.assertNotIn("Traceback", proc.stderr)
+
     def test_cli_on_kill_fixture(self):
         proc = subprocess.run(
             [sys.executable, str(ROOT / "examples" / "quilt_timeline.py"),
