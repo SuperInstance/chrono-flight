@@ -53,7 +53,11 @@ def main() -> int:
     )
     args = ap.parse_args()
 
-    result = import_run(args.dir, engine=args.engine)
+    try:
+        result = import_run(args.dir, engine=args.engine)
+    except FileNotFoundError as err:
+        print(err, file=sys.stderr)
+        return 1
     audit = None
     if not args.no_audit:
         audit = audit_agreement(
